@@ -1,0 +1,1 @@
+{ "name": "sabaq", "version": "1.0.0", "description": "Daily Quran habit app with hasanaat counter, study partner and challenges", "license": "MIT", "scripts": { "test": "node tests/engine.test.js", "start": "python3 -m http.server 8080" } }

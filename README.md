@@ -1,0 +1,38 @@
+# Sabaq (سبق) — one ayah a day
+
+A Quran habit app built for the Ramadan Global Buildathon (Pakistan Hub, Islamabad), Productivity/Quran track.
+Theme: **"Compete with one another in righteousness"** (Al-Baqarah 2:148).
+
+## Features
+- **Hasanaat counter**: every Arabic letter of an ayah you read counts 10 hasanaat (motivational estimate; only Allah knows the reward).
+- **Urdu and English translation** under every ayah, switchable, adjustable text size.
+- **Daily reminder** (notification while the app is open, plus Google Calendar link and .ics for a reminder that always rings). One ayah a day keeps the streak.
+- **Study partner**: exchange a share code, compare streaks and weekly bars, nudge each other on WhatsApp.
+- **Challenges** alone or with your partner (7-day streak, 100 ayat, 10,000 hasanaat, Juz Amma, Ramadan khatam, or your own).
+- **Ramadan mode**: countdown, day N, Sehri/Iftar, khatam pace, Taraweeh juz, last ten nights and Laylatul Qadr dua, roza tracker, demo preview.
+- **Tajweed colours**: madd (2, 2/4/6, 4-5, 6 harakat), ghunnah, ikhfa, idgham, iqlab, qalqalah and silent letters are colour-coded in the reader, with a legend. Longer madd gets a deeper colour and an underline (single, then double for 6 harakat).
+- **Hifazat (protecting hasanaat)**: daily muhasaba checklist, istighfar counter (hadaf 100), the hadith of the bankrupt, usool and tawbah steps.
+- **Kabair page**: opens with An-Nisa 4:31, then a referenced list of major sins with ayah links.
+- **Tadabbur cards**: 30 reflection prompts by mood, with a private diary.
+- **Salah tracker and reminder**: prayer times for 15 Pakistani and world cities, streak and weekly grid.
+- Works offline as a PWA after first load. No account, no server, data stays on the device.
+
+## Run
+```
+python3 -m http.server 8080   # then open http://localhost:8080
+npm test                      # engine tests (Node, no dependencies)
+```
+Deploy to GitHub Pages: push this folder, Settings → Pages → branch `main`, root.
+
+## Honest limits
+- Partner sync uses share codes (snapshots), not live sync. Live sync needs a backend (Supabase/Firebase).
+- Web notifications only fire while the app is open or installed; use the calendar link for guaranteed reminders.
+- Prayer times are calculated in-app (Karachi method, standard/Shafi'i Asr); check your local masjid timetable.
+- Ramadan start date is a setting (expected 8/9 Feb 2027, moon sighting).
+
+## Data and credits
+- Quran text and translations via [quran-json](https://github.com/risan/quran-json) (CC BY-SA 4.0): Arabic Uthmani (Noble Qur'an Encyclopedia), English Saheeh International and Urdu Muhammad Junagarhi (Tanzil.net). `data/quran.json` is a derivative and stays CC BY-SA 4.0.
+- Arabic font: Amiri Quran (OFL, default, clearer madd marks) or Al Qalam Quran Majeed (Indo-Pak style), switchable in Settings. Neither has U+065E; the app shows it as the ordinary dammatan.
+- Fonts: Al Qalam Quran Majeed, Jameel Noori Nastaleeq, Gilroy, Montserrat (OFL), Bebas Neue (OFL), Akira Expanded, Lust Script, Manstein, Aesthetic Romance, Forever Freedom. **Check each font's licence before public deployment**; several are free-for-personal or demo versions. Amiri Quran is OFL. Billy Ohio, aldhabi (missing Quranic glyphs) and arabtype (not a Quran font) were deliberately not included.
+- Tajweed annotations: [@kmaslesa/tajweed](https://www.npmjs.com/package/@kmaslesa/tajweed) (ISC), aligned to our text by `scripts/build_tajweed.py` into `data/tajweed.json`. Colours are a learning aid, not a substitute for a teacher; report mistakes via issues.
+- Code: MIT.

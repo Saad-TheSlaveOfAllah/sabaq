@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Sabaq</title>
+<meta name="description" content="Sabaq: a daily Quran habit app. Read one ayah a day with Urdu and English translation, count your hasanaat, keep a study partner on track, and compete in righteousness.">
+<meta name="theme-color" content="#14101C">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<link rel="preload" href="fonts/AlQalam.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/GilroyXB.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+<div class="app" id="app">
+  <header class="bar">
+    <button type="button" class="brand" id="brand" aria-label="Sabaq home">
+      <svg viewBox="-12 -12 24 24" aria-hidden="true"><path id="logo-star"/></svg>
+      <span class="wordmark">SABAQ</span>
+    </button>
+    <div class="bar-r">
+      <span class="chip-streak" id="streak-chip" title="Day streak"></span>
+      <button type="button" class="icon-btn" id="open-settings" aria-label="Settings">
+        <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <main class="view" id="view" tabindex="-1" aria-live="polite"></main>
+</div>
+
+<nav class="tabs" id="tabs" aria-label="Main"></nav>
+<div id="layer"></div>
+<div class="toast" id="toast" role="status" aria-live="polite" hidden><span id="toast-text"></span></div>
+
+<script src="js/core.js"></script>
+<script src="js/quran.js"></script>
+<script src="js/store.js"></script>
+<script src="js/partner.js"></script>
+<script src="js/content.js"></script>
+<script src="js/tajweed.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
