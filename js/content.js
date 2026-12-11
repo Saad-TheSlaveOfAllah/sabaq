@@ -7,7 +7,7 @@
   var TAGLINES = [
     ['Ek ayah roz.', 'Neki mein aage barho.'],
     ['Chhota qadam, pakki aadat.', 'Aaj ka sabaq abhi.'],
-    ['Quran se rishta,', 'roz thora thora.'],
+    ["Quran se ta'alluq,", 'roz thora thora.'],
     ['Muqabla neki mein,', 'saathi ke saath.']
   ];
 
@@ -33,7 +33,7 @@
     { id: 'anger', ur: 'Ghussa', en: 'Angry' },
     { id: 'family', ur: 'Ghar walay', en: 'Family' },
     { id: 'ramadan', ur: 'Ramadan', en: 'Ramadan' },
-    { id: 'quran', ur: 'Quran se rishta', en: 'My Quran habit' }
+    { id: 'quran', ur: 'Quran se ta\'alluq', en: 'My Quran habit' }
   ];
 
   var CARDS = [
