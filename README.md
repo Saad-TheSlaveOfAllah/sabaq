@@ -1,3 +1,5 @@
+<p align="center"><img src="icons/logo-wordmark.png" alt="Sabaq" width="560"></p>
+
 # Sabaq (سبق) — one ayah a day
 
 A Quran habit app built for the Ramadan Global Buildathon (Pakistan Hub, Islamabad), Productivity/Quran track.
