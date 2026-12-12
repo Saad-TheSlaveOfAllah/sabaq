@@ -26,7 +26,7 @@
     return ar.replace(/[\u0656\u0657\u065E]/g, function (c) { return c === '\u0657' ? (o ? '\u08F0' : '\u064B') : c === '\u065E' ? (o ? '\u08F1' : '\u064C') : (o ? '\u08F2' : '\u064D'); });
   }
 
-  var Q = { openTanween: true, surahs: [], offset: [], total: 0, juzStart: [], ready: false, _letters: null };
+  var Q = { indopak: null, script: 'uthmani', openTanween: true, surahs: [], offset: [], total: 0, juzStart: [], ready: false, _letters: null };
 
   Q.init = function (data) {
     Q.surahs = data; Q.offset = []; var o = 0;
@@ -39,6 +39,17 @@
   };
   Q.load = function (url) {
     return fetch(url).then(function (r) { if (!r.ok) throw new Error('Quran data failed to load (' + r.status + ')'); return r.json(); }).then(Q.init);
+  };
+  /* IndoPak Nastaleeq script (Quranic Universal Library by Tarteel): { "1": [ayah text, ...], ... }. Loaded on demand. */
+  Q.loadIndopak = function (url) {
+    if (Q.indopak) return Promise.resolve(Q.indopak);
+    return fetch(url).then(function (r) { if (!r.ok) throw new Error('IndoPak script failed to load'); return r.json(); }).then(function (j) { Q.indopak = j; return j; });
+  };
+  /* Arabic text to show for one ayah in the chosen script. */
+  Q.arabic = function (idx) {
+    var a = Q.at(idx);
+    if (Q.script === 'indopak' && Q.indopak && Q.indopak[a.s]) return Q.indopak[a.s][a.a - 1];
+    return display(a.ar);
   };
   Q.idx = function (s, a) { return Q.offset[s] + a - 1; };
   Q.at = function (idx) {

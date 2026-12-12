@@ -28,6 +28,7 @@
     bookmark: '<path d="M6 3h12v18l-6-4.5L6 21z"/>',
     send: '<path d="M22 2L11 13M22 2l-7 20-4-9-9-4z"/>',
     copy: '<rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h9"/>',
+    play: '<path d="M8 5v14l11-7z"/>', pause: '<path d="M8 5v14M16 5v14"/>', next: '<path d="M6 5l9 7-9 7zM19 5v14"/>', prev: '<path d="M18 5l-9 7 9 7zM5 5v14"/>', close: '<path d="M6 6l12 12M18 6L6 18"/>',
     back: '<path d="M15 5l-7 7 7 7"/>'
   };
   var svg = function (name, cls) { return '<svg viewBox="0 0 24 24"' + (cls ? ' class="' + cls + '"' : '') + ' aria-hidden="true">' + ICON[name] + '</svg>'; };
@@ -174,6 +175,7 @@
     return C.CARDS[h % C.CARDS.length];
   }
   function arHtml(idx, ar) {
+    if (Q.script === 'indopak' && Q.indopak) return esc(Q.arabic(idx));
     var t = Q.display(ar);
     return ST.profile.tajweed !== false && Tajweed.ready ? Tajweed.html(idx, t) : esc(t);
   }
@@ -277,6 +279,63 @@
     h += '<div class="scroller" aria-label="Juz">' + Array.apply(null, Array(30)).map(function (_, i) { return '<button class="chip" data-act="open-juz" data-j="' + (i + 1) + '">Juz ' + (i + 1) + '</button>'; }).join('') + '</div>';
     return h + '<div class="surahs" id="slist">' + surahRows() + '</div>';
   }
+  /* ---------- recitation player ---------- */
+  var AU = { idx: null, playing: false, a: null, tries: [], ti: 0, err: false };
+  function auEl() { if (!AU.a) { AU.a = new window.Audio(); AU.a.preload = 'auto';
+    AU.a.addEventListener('ended', function () { auStep(1, true); });
+    AU.a.addEventListener('play', function () { AU.playing = true; AU.err = false; auPaint(); });
+    AU.a.addEventListener('pause', function () { AU.playing = false; auPaint(); });
+    AU.a.addEventListener('error', function () { AU.ti++; if (AU.ti < AU.tries.length) { AU.a.src = AU.tries[AU.ti]; AU.a.play().catch(function () {}); } else { AU.playing = false; AU.err = true; auPaint(); toast('Audio load nahi ho saki. Internet check karo.'); } });
+  } return AU.a; }
+  function auStart(idx) {
+    var a = Q.at(idx), el = auEl(), id = ST.profile.reciter || 'alafasy'; if (id === 'qul' && !Recite.qul) id = 'alafasy';
+    AU.idx = idx; AU.tries = Recite.urls(id, a.s, a.a); AU.ti = 0; AU.err = false;
+    el.src = AU.tries[0]; var pr = el.play(); if (pr && pr.catch) pr.catch(function () {});
+    var nx = idx + 1; if (nx < Q.total && Q.at(nx).s === a.s) { var u = Recite.urls(id, a.s, Q.at(nx).a)[0]; try { var pre = new window.Audio(); pre.preload = 'auto'; pre.src = u; AU.pre = pre; } catch (e) {} }
+    auFollow(); auPaint(); auMedia(a);
+  }
+  function auStep(d, fromEnd) {
+    if (AU.idx == null) return; var nx = AU.idx + d;
+    if (nx < 0 || nx >= Q.total || Q.at(nx).s !== Q.at(AU.idx).s) { if (fromEnd) { AU.playing = false; auPaint(); } return; }
+    auStart(nx);
+  }
+  function auToggle(idx) {
+    if (AU.idx === idx && AU.a && !AU.err) { if (AU.a.paused) AU.a.play().catch(function () {}); else AU.a.pause(); return; }
+    auStart(idx);
+  }
+  function auStop() { if (AU.a) { AU.a.pause(); AU.a.removeAttribute('src'); AU.a.load(); } AU.idx = null; AU.playing = false; auPaint(); render(true); }
+  /* keep the playing ayah on screen: open the right page of the reader and scroll to it */
+  function auFollow() {
+    var a = Q.at(AU.idx);
+    if (UI.tab === 'read' && UI.reader && UI.reader.n === a.s) {
+      var from = UI.reader.from, to = Math.min(Q.surahs[a.s - 1].v.length, from + 19);
+      if (a.a < from || a.a > to) { UI.reader.from = Math.max(1, Math.floor((a.a - 1) / 20) * 20 + 1); render(false); window.scrollTo(0, 0); }
+      else render(true);
+      var el = $('#ay-' + AU.idx); if (el && el.scrollIntoView) { var r = el.getBoundingClientRect(); if (r.top < 90 || r.bottom > window.innerHeight - 170) el.scrollIntoView({ block: 'center', behavior: 'smooth' }); }
+    }
+  }
+  function auMedia(a) {
+    try { if ('mediaSession' in navigator) { navigator.mediaSession.metadata = new window.MediaMetadata({ title: a.surah.tr + ' ' + a.s + ':' + a.a, artist: Recite.name(ST.profile.reciter), album: 'Sabaq' });
+      navigator.mediaSession.setActionHandler('play', function () { AU.a.play(); }); navigator.mediaSession.setActionHandler('pause', function () { AU.a.pause(); });
+      navigator.mediaSession.setActionHandler('nexttrack', function () { auStep(1); }); navigator.mediaSession.setActionHandler('previoustrack', function () { auStep(-1); }); } } catch (e) {}
+  }
+  function auPaint() {
+    var p = $('#player'); if (!p) return;
+    if (AU.idx == null) { p.hidden = true; document.body.classList.remove('has-player'); p.innerHTML = ''; }
+    else {
+      var a = Q.at(AU.idx); p.hidden = false; document.body.classList.add('has-player');
+      p.innerHTML = '<button class="pl-who" data-act="qari"><b>' + esc(a.surah.tr) + ' ' + a.s + ':' + a.a + '</b><small>' + esc(Recite.name(ST.profile.reciter)) + (AU.err ? ' · load nahi hui' : '') + '</small></button>' +
+        '<button class="pl-b" data-act="pl-prev" aria-label="Pichli ayah">' + svg('prev') + '</button><button class="pl-b main" data-act="pl-toggle" aria-label="' + (AU.playing ? 'Pause' : 'Play') + '">' + svg(AU.playing ? 'pause' : 'play') + '</button><button class="pl-b" data-act="pl-next" aria-label="Agli ayah">' + svg('next') + '</button><button class="pl-b" data-act="pl-stop" aria-label="Band">' + svg('close') + '</button>';
+    }
+    $$('.play-btn').forEach(function (b) { var on = +b.dataset.idx === AU.idx && AU.playing; b.setAttribute('aria-pressed', String(on)); b.innerHTML = svg(on ? 'pause' : 'play'); });
+    $$('.ayah.playing').forEach(function (x) { if (+x.dataset.idx !== AU.idx) x.classList.remove('playing'); });
+    var cur = AU.idx != null && $('#ay-' + AU.idx); if (cur) cur.classList.add('playing');
+  }
+  function sheetQari() {
+    var cur = ST.profile.reciter || 'alafasy';
+    openSheet('<div class="grab"></div><div class="row between"><h2>Qari</h2><button class="btn sm ghost" data-act="sheet-close">Band</button></div><div class="chips" style="flex-wrap:wrap;margin:10px 0">' + Recite.list().map(function (r) { return '<button class="chip" data-act="qari-set" data-id="' + r.id + '" aria-pressed="' + (r.id === cur) + '">' + esc(r.name) + '</button>'; }).join('') + '</div><p class="tiny">Audio internet se stream hoti hai (everyayah.com). Offline mein tilawat nahi chalegi, baaqi app chalti rahegi.</p>');
+  }
+
   /* ---------- quran.ai MCP (Quran Foundation) ---------- */
   function mcpBadge(n) { var l = QMCP.label(n); return '<span class="dot ' + l[0] + '"></span>' + esc(l[1]); }
   function mcpLoad(n) {
@@ -295,7 +354,7 @@
   }
   function ayahCard(idx) {
     var a = Q.at(idx), t = today(), L = Q.letters(idx), done = S.readCountToday(ST, idx, t) > 0, bm = ST.bookmarks.indexOf(idx) >= 0, pr = ST.profile;
-    return '<article class="ayah' + (done ? ' done' : '') + (UI.reader && UI.reader.focus === idx ? ' focus' : '') + '" id="ay-' + idx + '" data-idx="' + idx + '"><div class="ay-top"><span class="badge"><svg viewBox="-12 -12 24 24"><path d="' + STAR12 + '"/></svg><b>' + a.a + '</b></span><span class="ay-meta">' + L + ' huroof · ' + num(L * 10) + ' hasanaat</span><button class="icon-btn" data-act="bookmark" data-idx="' + idx + '" aria-pressed="' + bm + '" aria-label="Bookmark">' + svg('bookmark') + '</button></div>' +
+    return '<article class="ayah' + (AU.idx === idx ? ' playing' : '') + (done ? ' done' : '') + (UI.reader && UI.reader.focus === idx ? ' focus' : '') + '" id="ay-' + idx + '" data-idx="' + idx + '"><div class="ay-top"><span class="badge"><svg viewBox="-12 -12 24 24"><path d="' + STAR12 + '"/></svg><b>' + a.a + '</b></span><span class="ay-meta">' + L + ' huroof · ' + num(L * 10) + ' hasanaat</span><button class="icon-btn play-btn" data-act="play" data-idx="' + idx + '" aria-label="Ayah suno" aria-pressed="' + (AU.idx === idx && AU.playing) + '">' + svg(AU.idx === idx && AU.playing ? 'pause' : 'play') + '</button><button class="icon-btn" data-act="bookmark" data-idx="' + idx + '" aria-pressed="' + bm + '" aria-label="Bookmark">' + svg('bookmark') + '</button></div>' +
       '<p class="ar-t" lang="ar" dir="rtl">' + arHtml(idx, a.ar) + '</p>' + (pr.showUr ? '<p class="ur-t" lang="ur" dir="rtl">' + esc(a.ur) + '</p>' : '') + (pr.showEn ? '<p class="en-t">' + esc(a.en) + '</p>' : '') +
       '<div class="ay-act"><button class="read-btn" data-act="read" data-idx="' + idx + '"' + (done ? ' aria-disabled="true"' : '') + '>' + (done ? svg('check') + 'Parh liya' : 'Parh liya') + '<small>+' + num(L * 10) + '</small></button>' + (done ? '<button class="undo" data-act="undo" data-idx="' + idx + '">Undo</button>' : '') + '<button class="undo tf-btn" data-act="tafsir" data-idx="' + idx + '">Tafsir</button></div></article>';
   }
@@ -317,11 +376,13 @@
     var r = UI.reader, s = Q.surahs[r.n - 1], len = s.v.length, from = Math.min(r.from, len), to = Math.min(len, from + 19), pr = ST.profile;
     var h = '<div class="row between"><button class="btn sm ghost" data-act="reader-close">' + svg('back') + 'Surahs</button><div class="rd-tools"><button class="chip" data-act="tog-ur" aria-pressed="' + pr.showUr + '">Urdu</button><button class="chip" data-act="tog-en" aria-pressed="' + pr.showEn + '">English</button><button class="chip" data-act="size" data-d="-1" aria-label="Chhota text">A-</button><button class="chip" data-act="size" data-d="1" aria-label="Bada text">A+</button></div></div>';
     h += '<div class="rd-head">' + skyArt('r') + '<p class="nm ar" lang="ar">' + s.ar + '</p><h2>' + esc(s.tr) + '</h2><p>' + esc(s.en) + ' · ' + (s.t === 'M' ? 'Makki' : 'Madani') + ' · ' + len + ' ayat · Juz ' + Q.juzOf(Q.offset[s.n]) + '</p></div>';
+    h += '<div class="row between" style="margin:0 0 8px"><button class="btn sm" data-act="play-surah">' + svg('play') + 'Surah suno</button><button class="undo" data-act="qari">Qari: ' + esc(Recite.name(ST.profile.reciter)) + '</button></div>';
     h += '<p class="mcp-src" id="mcp-src">' + mcpBadge(r.n) + '</p>'; mcpLoad(r.n);
+    if (Q.script === 'indopak') h += '<p class="tiny" style="margin:-2px 0 10px">IndoPak script (QUL). Tajweed rang Uthmani script mein hain: Settings se badal sakte ho.</p>'; else
     h += '<div class="row between" style="margin:-4px 0 10px"><button class="chip" data-act="tog-tj" aria-pressed="' + (pr.tajweed !== false) + '">Tajweed rang</button><button class="undo" data-act="legend">Poori rang list</button></div>';
-    if (pr.tajweed !== false) h += tjGuide();
+    if (pr.tajweed !== false && Q.script !== 'indopak') h += tjGuide();
     h += '<div class="progress-strip" id="strip">' + stripHtml() + '</div>';
-    if (from === 1 && s.n !== 1 && s.n !== 9) h += '<p class="bism ar" lang="ar">' + esc(Q.display(Q.at(0).ar)) + '</p>';
+    if (from === 1 && s.n !== 1 && s.n !== 9) h += '<p class="bism ar" lang="ar">' + esc(Q.script === 'indopak' && Q.indopak ? Q.indopak[1][0] : Q.display(Q.at(0).ar)) + '</p>';
     if (from > 1) h += '<div class="pager"><button class="btn ghost" data-act="pg-prev">Pichli ayat</button></div>';
     for (var a = from; a <= to; a++) h += ayahCard(Q.idx(s.n, a));
     h += '<div class="pager">' + (to < len ? '<button class="btn" data-act="pg-next">Aage ki ayat (' + (to + 1) + '–' + Math.min(len, to + 20) + ')</button>' : (s.n < 114 ? '<button class="btn" data-act="surah-next">Agli surah: ' + esc(Q.surahs[s.n].tr) + '</button>' : '<button class="btn ghost" data-act="reader-close">Quran mukammal. Alhamdulillah</button>')) + '</div>';
@@ -505,7 +566,7 @@
       '<button class="btn soft block" data-act="perm">' + (perm === 'granted' ? 'Notifications on hain' : perm === 'denied' ? 'Notifications block hain (browser settings mein kholo)' : 'Notifications allow karo') + '</button>' +
       '<div class="notice">Browser notification tab aati hai jab app khuli ho ya phone par install ho. Hamesha bajne wale reminder ke liye calendar mein daal do.</div>' +
       '<div class="row" style="flex-wrap:wrap"><a class="btn sm" target="_blank" rel="noopener" href="' + gcalUrl() + '">Google Calendar mein daalo</a><button class="btn sm ghost" data-act="ics">.ics file</button></div></section>' +
-      '<section><h3>Parhne ka andaaz</h3><label class="toggle"><span>Urdu tarjuma</span><input type="checkbox" id="st-ur"' + (p.showUr ? ' checked' : '') + '></label><label class="toggle"><span>English translation</span><input type="checkbox" id="st-en"' + (p.showEn ? ' checked' : '') + '></label><label class="toggle"><span>Tajweed ke rang</span><input type="checkbox" id="st-tj"' + (p.tajweed !== false ? ' checked' : '') + '></label><div class="field"><span class="lab">Arabic font</span><div class="chips"><button class="chip" data-act="arfont" data-v="amiri" aria-pressed="' + (p.arFont !== 'qalam') + '">Amiri Quran</button><button class="chip" data-act="arfont" data-v="qalam" aria-pressed="' + (p.arFont === 'qalam') + '">Al Qalam</button></div><p class="tiny">Amiri Quran mein madd ke nishan zyada wazeh hain.</p></div><div class="field"><span class="lab">Theme</span><div class="chips">' + themes + '</div></div></section>' +
+      '<section><h3>Parhne ka andaaz</h3><label class="toggle"><span>Urdu tarjuma</span><input type="checkbox" id="st-ur"' + (p.showUr ? ' checked' : '') + '></label><label class="toggle"><span>English translation</span><input type="checkbox" id="st-en"' + (p.showEn ? ' checked' : '') + '></label><label class="toggle"><span>Tajweed ke rang</span><input type="checkbox" id="st-tj"' + (p.tajweed !== false ? ' checked' : '') + '></label><div class="field"><span class="lab">Arabic script</span><div class="chips"><button class="chip" data-act="script" data-v="uthmani" aria-pressed="' + (p.script !== 'indopak') + '">Uthmani</button><button class="chip" data-act="script" data-v="indopak" aria-pressed="' + (p.script === 'indopak') + '">IndoPak (QUL)</button></div><p class="tiny">Script: Uthmani ya IndoPak Nastaleeq (QUL). Tajweed rang sirf Uthmani par hain.</p><div class="field"><span class="lab">Font (Uthmani)</span><div class="chips"><button class="chip" data-act="arfont" data-v="amiri" aria-pressed="' + (p.arFont !== 'qalam') + '">Amiri Quran</button><button class="chip" data-act="arfont" data-v="qalam" aria-pressed="' + (p.arFont === 'qalam') + '">Al Qalam</button></div><p class="tiny">Amiri Quran mein madd ke nishan zyada wazeh hain.</p></div></div><div class="field"><span class="lab">Theme</span><div class="chips">' + themes + '</div></div></section>' +
       '<section><h3>Shehar aur Ramadan</h3><div class="field"><label for="st-city">Shehar (namaz ke waqt)</label><select id="st-city">' + CITIES.map(function (c) { return '<option value="' + c.id + '"' + (c.id === p.city ? ' selected' : '') + '>' + esc(c.name) + '</option>'; }).join('') + '</select></div>' +
       '<div class="field"><label for="st-rstart">Ramadan ka pehla din</label><input type="date" id="st-rstart" value="' + esc(p.rstart) + '"><p class="tiny">Chaand dekhne par depend karta hai. Mutawaqqa 8 ya 9 Feb 2027. Elaan ke baad badal do.</p></div>' +
       '<div class="field"><span class="lab">Ramadan preview (demo)</span><div class="stepper"><button data-act="demo-step" data-d="-1" aria-label="Pichla din">−</button><b class="num" id="demo-v">' + (p.demoDay || 'Off') + '</b><button data-act="demo-step" data-d="1" aria-label="Agla din">+</button></div><p class="tiny">Ramadan ke kisi bhi din ka nazara dekhne ke liye. 0 ya Off par asli taareekh.</p></div></section>' +
@@ -558,7 +619,7 @@
       Tajweed.LEGEND.map(function (x) { return '<div class="lg"><span class="sw tj tj-' + x[0] + '" lang="ar">' + esc(Tajweed.sample(x[0], function (i) { return Q.display(Q.at(i).ar); })) + '</span><div><b><i class="dot" style="background:var(--tj-' + x[0] + ')"></i>' + x[1] + '</b><span class="d">' + x[2] + '</span></div></div>'; }).join('') + '</div><p class="tiny" style="margin-top:12px">Rang quran.com ke tajweed data (ISC) se hain. Yeh seekhne mein madad ke liye hain. Tajweed kisi qari ya ustaad se seekho.</p>');
   }
   function sheetAbout() {
-    openSheet('<div class="grab"></div><div class="row between"><h2>Data aur credits</h2><button class="btn sm ghost" data-act="sheet-close">Band</button></div><section><h3>Hasanaat</h3><p>' + esc(C.HASANAAT_NOTE) + '</p></section><section><h3>Quran text</h3><p class="tiny" style="font-size:.8125rem">Arabic: Uthmani text from the Noble Qur’an Encyclopedia (quranenc.com). English: Saheeh International. Urdu: Maulana Muhammad Junagarhi. Both translations via Tanzil.net. Packaged as JSON by quran-json (CC BY-SA 4.0). When online, translations and tafsir are fetched live from the quran.ai MCP server of the Quran Foundation (mcp.quran.ai); tafsir editions: Maarif-ul-Quran, Ibn Kathir, Tazkirul Quran. Letter shapes follow the Indo-Pak style of the Al Qalam Quran Majeed font, which writes the open dammatan as the usual dammatan.</p></section><section><h3>Namaz ke waqt</h3><p class="tiny" style="font-size:.8125rem">Hisaab ' + esc(METHODS[CITY().method].name) + ' method se app ke andar kiya jata hai. Masjid ke timetable se kuch minute ka farq ho sakta hai.</p></section><section><h3>Note</h3><p class="tiny" style="font-size:.8125rem">Tadabbur ke sawal sochne ke liye hain, tafseer nahi. Maani ki gehri samajh ke liye kisi aalim se poochho.</p></section>');
+    openSheet('<div class="grab"></div><div class="row between"><h2>Data aur credits</h2><button class="btn sm ghost" data-act="sheet-close">Band</button></div><section><h3>Hasanaat</h3><p>' + esc(C.HASANAAT_NOTE) + '</p></section><section><h3>Quran text</h3><p class="tiny" style="font-size:.8125rem">Arabic: Uthmani text from the Noble Qur’an Encyclopedia (quranenc.com). English: Saheeh International. Urdu: Maulana Muhammad Junagarhi. Both translations via Tanzil.net. Packaged as JSON by quran-json (CC BY-SA 4.0). IndoPak Nastaleeq script: Quranic Universal Library (QUL) by Tarteel, shown in the Al Qalam Quran Majeed font. When online, translations and tafsir are fetched live from the quran.ai MCP server of the Quran Foundation (mcp.quran.ai); tafsir editions: Maarif-ul-Quran, Ibn Kathir, Tazkirul Quran. Letter shapes follow the Indo-Pak style of the Al Qalam Quran Majeed font, which writes the open dammatan as the usual dammatan.</p></section><section><h3>Namaz ke waqt</h3><p class="tiny" style="font-size:.8125rem">Hisaab ' + esc(METHODS[CITY().method].name) + ' method se app ke andar kiya jata hai. Masjid ke timetable se kuch minute ka farq ho sakta hai.</p></section><section><h3>Note</h3><p class="tiny" style="font-size:.8125rem">Tadabbur ke sawal sochne ke liye hain, tafseer nahi. Maani ki gehri samajh ke liye kisi aalim se poochho.</p></section>');
   }
 
   /* ---------- render ---------- */
@@ -576,6 +637,9 @@
     if (p.theme === 'auto') r.removeAttribute('data-theme'); else r.setAttribute('data-theme', p.theme);
     r.style.setProperty('--read', p.size);
     r.setAttribute('data-arfont', p.arFont === 'qalam' ? 'qalam' : 'amiri'); Q.openTanween = p.arFont !== 'qalam';
+    var ip = p.script === 'indopak'; r.setAttribute('data-script', ip ? 'indopak' : 'uthmani');
+    if (ip && !Q.indopak) { Q.script = 'uthmani'; Q.loadIndopak('data/indopak.json').then(function () { if (ST.profile.script === 'indopak') { Q.script = 'indopak'; if (Q.ready) render(true); } }, function () { toast('IndoPak script load nahi hui. Internet check karo.'); }); }
+    else Q.script = ip ? 'indopak' : 'uthmani';
   }
   function render(keepScroll) {
     var y = window.scrollY;
@@ -686,6 +750,12 @@
     'tf-ed': function (el) { UI.tfEd = el.dataset.ed; $$('.tf-chips .chip').forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset.ed === UI.tfEd)); }); tfFill(UI.tf, UI.tfEd); },
     'tf-retry': function () { tfFill(UI.tf, UI.tfEd); },
     msearch: function () { sheetMSearch(); },
+    play: function (el) { auToggle(+el.dataset.idx); },
+    'play-surah': function () { var r = UI.reader; auStart(Q.idx(r.n, Math.min(r.from, Q.surahs[r.n - 1].v.length))); },
+    'pl-toggle': function () { if (AU.a) { if (AU.a.paused) AU.a.play().catch(function () {}); else AU.a.pause(); } },
+    'pl-next': function () { auStep(1); }, 'pl-prev': function () { auStep(-1); }, 'pl-stop': function () { auStop(); },
+    qari: function () { sheetQari(); },
+    'qari-set': function (el) { ST.profile.reciter = el.dataset.id; persist(); $$('[data-act=qari-set]').forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset.id === ST.profile.reciter)); }); if (AU.idx != null) { var i = AU.idx; auStart(i); } auPaint(); },
     'ms-go': function () { msGo(); },
     'ms-open': function (el) { closeSheet(); openReader(+el.dataset.idx); },
     'mcp-test': function () { var o = $('#mcp-test-out'); if (o) o.textContent = 'Connecting…'; QMCP.test().then(mcpStatusPaint, mcpStatusPaint); },
@@ -739,6 +809,7 @@
     'demo-off': function () { ST.profile.demoDay = 0; persist(); render(true); },
     'demo-step': function (el) { ST.profile.demoDay = Math.max(0, Math.min(30, ST.profile.demoDay + (+el.dataset.d))); persist(); $('#demo-v').textContent = ST.profile.demoDay || 'Off'; render(true); },
     goal: function (el) { ST.profile.goal = +el.dataset.g; persist(); $$('[data-act="goal"]').forEach(function (b) { b.setAttribute('aria-pressed', String(+b.dataset.g === ST.profile.goal)); }); if (!sheetOpen()) render(true); else render(true); },
+    script: function (el) { ST.profile.script = el.dataset.v; ST.profile.scriptSet = true; persist(); applyPrefs(); $$('[data-act="script"]').forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset.v === ST.profile.script)); }); render(true); },
     arfont: function (el) { ST.profile.arFont = el.dataset.v; persist(); applyPrefs(); $$('[data-act="arfont"]').forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset.v === ST.profile.arFont)); }); render(true); },
     theme: function (el) { ST.profile.theme = el.dataset.v; persist(); applyPrefs(); $$('[data-act="theme"]').forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset.v === ST.profile.theme)); }); },
     perm: function () { askPermission(function () { persist(); sheetSettings(); }); },
@@ -795,7 +866,8 @@
     var h = location.hash.slice(1); if (VIEWS[h]) UI.tab = h;
     render(false);
     Tajweed.load('data/tajweed.json').then(function () { if (Q.ready) render(true); }, function () {});
-    Q.load('data/quran.json').then(function () { render(false); enter(); if (!ST.profile.onboarded) sheetOnboard(); }, function (err) {
+    if (window.Recite) Recite.loadQul('data/qul-recitation.json');
+    Q.load('data/quran.json').then(function () { return ST.profile.script === 'indopak' ? Q.loadIndopak('data/indopak.json').then(function () { Q.script = 'indopak'; }, function () { Q.script = 'uthmani'; }) : 0; }).then(function () { render(false); enter(); if (!ST.profile.onboarded) sheetOnboard(); }, function (err) {
       $('#view').innerHTML = '<div class="card"><p class="head">Quran load nahi ho saka</p><p class="tiny" style="margin:6px 0 12px">' + esc(err.message) + '. Internet check karke dobara koshish karo.</p><button class="btn" onclick="location.reload()">Dobara koshish</button></div>';
     });
     setInterval(function () { if (Q.ready) reminderTick(); }, 20000);

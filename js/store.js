@@ -18,7 +18,7 @@
     return {
       v: 1,
       profile: { id: rid(), name: '', city: 'isb', asr: 1, asrV: 3, goal: 1, remind: true, remindTime: '20:00', salahRemind: false, theme: 'auto',
-        showUr: true, showEn: true, arFont: 'amiri', tajweed: true, size: 1, rstart: '2027-02-09', demoDay: 0, onboarded: false },
+        showUr: true, showEn: true, arFont: 'amiri', script: 'indopak', reciter: 'alafasy', tajweed: true, size: 1, rstart: '2027-02-09', demoDay: 0, onboarded: false },
       reads: {},      /* ayah index -> first date it was read */
       log: {},        /* date -> { n: reads that day, L: letters read, k: [ayah indexes in order] } */
       last: null,     /* ayah index most recently read */
@@ -39,7 +39,7 @@
         Object.keys(s).forEach(function (k) {
           if (raw[k] === undefined) return;
           s[k] = (k === 'profile') ? Object.assign(s.profile, raw.profile) : raw[k];
-          if (k === 'profile') { s.profile.asr = 1; s.profile.asrV = 3; } /* Shafi'i (standard) Asr is the default */
+          if (k === 'profile') { s.profile.asr = 1; s.profile.asrV = 3; if (!s.profile.scriptSet) s.profile.script = 'indopak'; } /* Shafi'i (standard) Asr is the default */
         });
       }
     } catch (e) {}

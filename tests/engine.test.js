@@ -146,3 +146,17 @@ test('quran.ai MCP client: Urdu normalisation matches the bundled text', () => {
   assert.strictEqual(M.normUr(arabicForms), bundled);
   assert.strictEqual(M.label(1)[0], 'wait');
 });
+
+test('recitation urls and QUL file parsing', () => {
+  const R = require('../js/recite.js');
+  assert.strictEqual(R.urls('alafasy', 2, 255)[0], 'https://everyayah.com/data/Alafasy_128kbps/002255.mp3');
+  const m = R.parseQul([{ ayah_key: '1:1', audio_url: 'https://x/1.mp3' }]); assert.strictEqual(m['1:1'], 'https://x/1.mp3');
+  R.qul = m; assert.strictEqual(R.urls('qul', 1, 1)[0], 'https://x/1.mp3'); R.qul = null;
+});
+
+test('IndoPak script (QUL) matches the Quran structure and has no private-use glyphs', () => {
+  const ip = JSON.parse(require('fs').readFileSync(require('path').join(__dirname, '../data/indopak.json'), 'utf8'));
+  assert.strictEqual(Object.keys(ip).length, 114);
+  Q.surahs.forEach(s => { assert.strictEqual(ip[s.n].length, s.v.length, 'surah ' + s.n); ip[s.n].forEach(t => { assert.ok(t.length > 0); assert.ok(!/[\uE000-\uF8FF]/.test(t)); }); });
+  assert.ok(/اللّٰه/.test(ip['1'][1]) || ip['1'][1].length > 5);
+});

@@ -16,6 +16,14 @@ Sabaq talks to the Quran Foundation's public MCP server, **https://mcp.quran.ai*
 
 If the server cannot be reached, the app keeps working from its bundled offline text, and the reader shows which source is in use. Settings has a **Connection test**. `tests/mock_mcp.py` is a small stand-in server for offline testing (`?mcp=http://localhost:8765`).
 
+## Recitation audio
+
+Every ayah has a play button, plus **Surah suno** (plays on, ayah after ayah) and a mini player with Qari choice. Audio is streamed, never bundled: everyayah.com (Quran Foundation's verses.quran.com as a fallback for Alafasy). To use a recitation from [QUL](https://qul.tarteel.ai/resources/recitation) instead, download its ayah-by-ayah JSON (free QUL account) and save it as `data/qul-recitation.json`; it then appears first in the Qari list. Check the licence shown on the QUL page for the recitation you pick.
+
+## Scripts
+
+Two Arabic scripts: **Uthmani** (default, with tajweed colours, Amiri Quran or Al Qalam) and **IndoPak Nastaleeq** from the [Quranic Universal Library (QUL)](https://qul.tarteel.ai/resources) by Tarteel, shown in the Al Qalam Quran Majeed font (`data/indopak.json`, built from QUL's word-by-word `indopak-nastaleeq.json`; the end-of-ayah glyphs are dropped because the app draws its own ayah numbers). Tajweed colours are only available in Uthmani. Check QUL's licence note for the script before reuse.
+
 ## Features
 - **Hasanaat counter**: every Arabic letter of an ayah you read counts 10 hasanaat (motivational estimate; only Allah knows the reward).
 - **Urdu and English translation** under every ayah, switchable, adjustable text size.
