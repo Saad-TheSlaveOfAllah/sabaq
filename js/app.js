@@ -273,14 +273,31 @@
     var h = '<div class="sec-h"><h2>Quran parho</h2></div>';
     if (ST.last != null) { var a = Q.at(ST.last), nx = Q.at(nextIdx()); h += '<section class="card peach"><span class="eyebrow">Jahan chhora tha</span><p class="head" style="font-size:1.25rem;margin-top:2px">' + esc(a.surah.tr) + ' · ayah ' + a.a + '</p><div style="margin-top:12px"><button class="btn sm ink" data-act="continue">Agli ayah: ' + esc(nx.surah.tr) + ' ' + nx.s + ':' + nx.a + '</button></div></section>'; }
     h += '<div class="search">' + svg('search') + '<input type="text" id="sq" placeholder="Surah dhoondo: naam ya number" value="' + esc(UI.query) + '" autocomplete="off" aria-label="Surah search"></div>';
+    h += '<button class="btn soft block ms-entry" data-act="msearch">' + svg('search') + 'Mazmoon se ayat dhoondo <small>quran.ai</small></button>';
     h += '<div class="scroller" aria-label="Juz">' + Array.apply(null, Array(30)).map(function (_, i) { return '<button class="chip" data-act="open-juz" data-j="' + (i + 1) + '">Juz ' + (i + 1) + '</button>'; }).join('') + '</div>';
     return h + '<div class="surahs" id="slist">' + surahRows() + '</div>';
+  }
+  /* ---------- quran.ai MCP (Quran Foundation) ---------- */
+  function mcpBadge(n) { var l = QMCP.label(n); return '<span class="dot ' + l[0] + '"></span>' + esc(l[1]); }
+  function mcpLoad(n) {
+    if (!window.QMCP || QMCP.src[n] === 'live') return;
+    QMCP.loadSurah(Q, n).then(function (changed) {
+      if (changed && UI.tab === 'read' && UI.reader && UI.reader.n === n && !sheetOpen()) render(true);
+    });
+  }
+  function mcpStatusPaint() { var el = $('#mcp-src'); if (el && UI.reader) el.innerHTML = mcpBadge(UI.reader.n); var t = $('#mcp-test-out'); if (t) t.innerHTML = mcpTestText(); }
+  function mcpTestText() {
+    var m = QMCP;
+    if (m.status === 'live') return '<b style="color:var(--green)">Connected</b> · ' + esc(m.base) + ' · ' + m.tools.length + ' tools' + (m.tools.length ? ': ' + esc(m.tools.slice(0, 8).join(', ')) : '');
+    if (m.status === 'connecting') return 'Connecting…';
+    if (m.status === 'offline') return '<b style="color:var(--accent)">Not connected</b> · ' + esc(m.err) + '. App bundled offline text use kar rahi hai.';
+    return 'Abhi test nahi kiya.';
   }
   function ayahCard(idx) {
     var a = Q.at(idx), t = today(), L = Q.letters(idx), done = S.readCountToday(ST, idx, t) > 0, bm = ST.bookmarks.indexOf(idx) >= 0, pr = ST.profile;
     return '<article class="ayah' + (done ? ' done' : '') + (UI.reader && UI.reader.focus === idx ? ' focus' : '') + '" id="ay-' + idx + '" data-idx="' + idx + '"><div class="ay-top"><span class="badge"><svg viewBox="-12 -12 24 24"><path d="' + STAR12 + '"/></svg><b>' + a.a + '</b></span><span class="ay-meta">' + L + ' huroof · ' + num(L * 10) + ' hasanaat</span><button class="icon-btn" data-act="bookmark" data-idx="' + idx + '" aria-pressed="' + bm + '" aria-label="Bookmark">' + svg('bookmark') + '</button></div>' +
       '<p class="ar-t" lang="ar" dir="rtl">' + arHtml(idx, a.ar) + '</p>' + (pr.showUr ? '<p class="ur-t" lang="ur" dir="rtl">' + esc(a.ur) + '</p>' : '') + (pr.showEn ? '<p class="en-t">' + esc(a.en) + '</p>' : '') +
-      '<div class="ay-act"><button class="read-btn" data-act="read" data-idx="' + idx + '"' + (done ? ' aria-disabled="true"' : '') + '>' + (done ? svg('check') + 'Parh liya' : 'Parh liya') + '<small>+' + num(L * 10) + '</small></button>' + (done ? '<button class="undo" data-act="undo" data-idx="' + idx + '">Undo</button>' : '') + '</div></article>';
+      '<div class="ay-act"><button class="read-btn" data-act="read" data-idx="' + idx + '"' + (done ? ' aria-disabled="true"' : '') + '>' + (done ? svg('check') + 'Parh liya' : 'Parh liya') + '<small>+' + num(L * 10) + '</small></button>' + (done ? '<button class="undo" data-act="undo" data-idx="' + idx + '">Undo</button>' : '') + '<button class="undo tf-btn" data-act="tafsir" data-idx="' + idx + '">Tafsir</button></div></article>';
   }
   var TJKEY = [['n', 'Chhota madd · 2 harakat'], ['p', 'Madd jaaiz · 2/4/6'], ['o', 'Bara madd · 4-5 (ek line)'], ['m', 'Sab se bara · 6 (do lines)'], ['g', 'Ghunnah'], ['f', 'Ikhfa'], ['a', 'Idgham'], ['i', 'Iqlab'], ['q', 'Qalqalah'], ['h', 'Khamosh harf']];
   function tjGuide() {
@@ -300,6 +317,7 @@
     var r = UI.reader, s = Q.surahs[r.n - 1], len = s.v.length, from = Math.min(r.from, len), to = Math.min(len, from + 19), pr = ST.profile;
     var h = '<div class="row between"><button class="btn sm ghost" data-act="reader-close">' + svg('back') + 'Surahs</button><div class="rd-tools"><button class="chip" data-act="tog-ur" aria-pressed="' + pr.showUr + '">Urdu</button><button class="chip" data-act="tog-en" aria-pressed="' + pr.showEn + '">English</button><button class="chip" data-act="size" data-d="-1" aria-label="Chhota text">A-</button><button class="chip" data-act="size" data-d="1" aria-label="Bada text">A+</button></div></div>';
     h += '<div class="rd-head">' + skyArt('r') + '<p class="nm ar" lang="ar">' + s.ar + '</p><h2>' + esc(s.tr) + '</h2><p>' + esc(s.en) + ' · ' + (s.t === 'M' ? 'Makki' : 'Madani') + ' · ' + len + ' ayat · Juz ' + Q.juzOf(Q.offset[s.n]) + '</p></div>';
+    h += '<p class="mcp-src" id="mcp-src">' + mcpBadge(r.n) + '</p>'; mcpLoad(r.n);
     h += '<div class="row between" style="margin:-4px 0 10px"><button class="chip" data-act="tog-tj" aria-pressed="' + (pr.tajweed !== false) + '">Tajweed rang</button><button class="undo" data-act="legend">Poori rang list</button></div>';
     if (pr.tajweed !== false) h += tjGuide();
     h += '<div class="progress-strip" id="strip">' + stripHtml() + '</div>';
@@ -491,6 +509,7 @@
       '<section><h3>Shehar aur Ramadan</h3><div class="field"><label for="st-city">Shehar (namaz ke waqt)</label><select id="st-city">' + CITIES.map(function (c) { return '<option value="' + c.id + '"' + (c.id === p.city ? ' selected' : '') + '>' + esc(c.name) + '</option>'; }).join('') + '</select></div>' +
       '<div class="field"><label for="st-rstart">Ramadan ka pehla din</label><input type="date" id="st-rstart" value="' + esc(p.rstart) + '"><p class="tiny">Chaand dekhne par depend karta hai. Mutawaqqa 8 ya 9 Feb 2027. Elaan ke baad badal do.</p></div>' +
       '<div class="field"><span class="lab">Ramadan preview (demo)</span><div class="stepper"><button data-act="demo-step" data-d="-1" aria-label="Pichla din">−</button><b class="num" id="demo-v">' + (p.demoDay || 'Off') + '</b><button data-act="demo-step" data-d="1" aria-label="Agla din">+</button></div><p class="tiny">Ramadan ke kisi bhi din ka nazara dekhne ke liye. 0 ya Off par asli taareekh.</p></div></section>' +
+      '<section><h3>Quran.ai MCP</h3><p class="tiny">Translation aur tafsir Quran Foundation ke quran.ai MCP server (mcp.quran.ai) se aate hain. Server na mile to app apni offline copy dikhati hai.</p><button class="btn soft block" data-act="mcp-test">Connection test karo</button><p class="tiny" id="mcp-test-out" style="margin-top:8px">' + mcpTestText() + '</p></section>' +
       '<section><h3>Data</h3><button class="btn soft block" data-act="sample">Sample progress bharo (demo)</button><button class="btn ghost block" data-act="reset" id="reset-btn">Saara data mita do</button><button class="btn ghost block" data-act="about">Data aur credits</button></section>');
   }
   function sheetOnboard() {
@@ -499,12 +518,47 @@
       '<section style="border:0"><div class="field"><label for="ob-name">Tumhara naam</label><input type="text" id="ob-name" maxlength="24" placeholder="Naam likho"></div><div class="field"><span class="lab">Roz kitni ayat?</span><div class="chips">' + goals + '</div></div><div class="field"><label for="ob-time">Reminder ka waqt</label><input type="time" id="ob-time" value="' + esc(ST.profile.remindTime) + '"></div></section>' +
       '<button class="btn block" data-act="ob-go">Shuru karo</button><button class="undo" style="display:block;margin:8px auto 0" data-act="ob-skip">Baad mein</button>');
   }
+  function paras(t) { return String(t).replace(/<[^>]+>/g, '').split(/\n+/).filter(function (x) { return x.trim(); }).map(function (x) { return '<p>' + esc(x.trim()) + '</p>'; }).join(''); }
+  function sheetTafsir(idx, ed) {
+    var a = Q.at(idx); ed = ed || UI.tfEd || QMCP.TAFSIR[0][0]; UI.tfEd = ed; UI.tf = idx;
+    var chips = QMCP.TAFSIR.map(function (t) { return '<button class="chip" data-act="tf-ed" data-ed="' + t[0] + '" aria-pressed="' + (t[0] === ed) + '">' + esc(t[1]) + '</button>'; }).join('');
+    openSheet('<div class="grab"></div><div class="row between"><h2>Tafsir</h2><button class="btn sm ghost" data-act="sheet-close">Band</button></div><p class="label" style="margin:4px 0 8px">' + esc(a.surah.tr) + ' ' + a.s + ':' + a.a + '</p><p class="ar-t" lang="ar" dir="rtl" style="font-size:1.5rem;line-height:2.1">' + arHtml(idx, a.ar) + '</p><div class="chips tf-chips">' + chips + '</div><div class="tf-body" id="tf-body"></div><p class="tiny" style="margin-top:12px">Tafsir quran.ai MCP (Quran Foundation) se aati hai. Yeh mufassir ki raaye hai, Quran ka text nahi. Gehri samajh ke liye kisi aalim se poochho.</p>');
+    tfFill(idx, ed);
+  }
+  function tfFill(idx, ed) {
+    var a = Q.at(idx), body = $('#tf-body'), tok = UI.tfTok = (UI.tfTok || 0) + 1; if (!body) return;
+    body.innerHTML = '<p class="tiny skeleton" style="padding:14px;border-radius:12px">Tafsir load ho rahi hai…</p>';
+    QMCP.tafsir(a.s, a.a, ed).then(function (list) {
+      if (tok !== UI.tfTok || !$('#tf-body')) return;
+      $('#tf-body').innerHTML = list.length ? list.map(function (e) { return '<div class="tf-entry"><span class="eyebrow">' + esc(e.range || '') + '</span>' + paras(e.text) + (e.url && /^https:\/\//.test(e.url) ? '<p><a href="' + esc(e.url) + '" target="_blank" rel="noopener">Source</a></p>' : '') + '</div>'; }).join('') : '<p class="tiny">Is tafsir mein is ayah ke liye alag entry nahi mili. Doosri tafsir try karo.</p>';
+    }, function (err) {
+      if (tok !== UI.tfTok || !$('#tf-body')) return;
+      $('#tf-body').innerHTML = '<div class="notice">Tafsir abhi load nahi ho saki (' + esc(err && err.message || 'network') + '). Internet check karke dobara koshish karo.</div><button class="btn sm soft" data-act="tf-retry">Dobara koshish</button>';
+    });
+  }
+  function sheetMSearch() {
+    openSheet('<div class="grab"></div><div class="row between"><h2>Mazmoon se ayat</h2><button class="btn sm ghost" data-act="sheet-close">Band</button></div><p class="tiny" style="margin:6px 0 10px">Koi bhi mazmoon likho, jaise <i>patience</i>, <i>mercy</i>, <i>parents</i>, <i>sabr</i>. quran.ai MCP maani ke hisaab se ayat dhoondta hai.</p><div class="search">' + svg('search') + '<input type="text" id="ms-q" placeholder="Mazmoon likho" autocomplete="off" aria-label="Ayat search"></div><button class="btn block" data-act="ms-go" style="margin:10px 0">Dhoondo</button><div id="ms-out"></div>');
+  }
+  function msGo() {
+    var q = ($('#ms-q') || {}).value, out = $('#ms-out'); q = (q || '').trim(); if (!out || q.length < 2) return;
+    out.innerHTML = '<p class="tiny skeleton" style="padding:14px;border-radius:12px">Dhoond raha hoon…</p>';
+    QMCP.search(q).then(function (list) {
+      list = list.filter(function (x) { return x.s >= 1 && x.s <= 114 && x.a >= 1 && x.a <= Q.surahs[x.s - 1].v.length; });
+      if (!$('#ms-out')) return;
+      $('#ms-out').innerHTML = list.length ? list.slice(0, 12).map(function (x) {
+        var idx = Q.idx(x.s, x.a), b = Q.at(idx);
+        return '<button class="ms-item" data-act="ms-open" data-idx="' + idx + '"><span class="label">' + esc(b.surah.tr) + ' ' + x.s + ':' + x.a + '</span><span class="en-t">' + esc(x.text) + '</span></button>';
+      }).join('') : '<p class="tiny">Koi ayat nahi mili. Dusra lafz try karo.</p>';
+    }, function (err) {
+      if ($('#ms-out')) $('#ms-out').innerHTML = '<div class="notice">Search abhi nahi ho saki (' + esc(err && err.message || 'network') + '). Yeh feature quran.ai MCP se internet par chalta hai.</div>';
+    });
+  }
   function sheetLegend() {
     openSheet('<div class="grab"></div><div class="row between"><h2>Tajweed ke rang</h2><button class="btn sm ghost" data-act="sheet-close">Band</button></div><p class="tiny" style="margin-top:6px">Har rule ka apna alag rang hai. Chhota madd neela hai. Bara madd narangi aur uske neeche ek line, aur sab se bara madd (6 harakat) surkh aur do lines.</p><div class="legend">' +
       Tajweed.LEGEND.map(function (x) { return '<div class="lg"><span class="sw tj tj-' + x[0] + '" lang="ar">' + esc(Tajweed.sample(x[0], function (i) { return Q.display(Q.at(i).ar); })) + '</span><div><b><i class="dot" style="background:var(--tj-' + x[0] + ')"></i>' + x[1] + '</b><span class="d">' + x[2] + '</span></div></div>'; }).join('') + '</div><p class="tiny" style="margin-top:12px">Rang quran.com ke tajweed data (ISC) se hain. Yeh seekhne mein madad ke liye hain. Tajweed kisi qari ya ustaad se seekho.</p>');
   }
   function sheetAbout() {
-    openSheet('<div class="grab"></div><div class="row between"><h2>Data aur credits</h2><button class="btn sm ghost" data-act="sheet-close">Band</button></div><section><h3>Hasanaat</h3><p>' + esc(C.HASANAAT_NOTE) + '</p></section><section><h3>Quran text</h3><p class="tiny" style="font-size:.8125rem">Arabic: Uthmani text from the Noble Qur’an Encyclopedia (quranenc.com). English: Saheeh International. Urdu: Maulana Muhammad Junagarhi. Both translations via Tanzil.net. Packaged as JSON by quran-json (CC BY-SA 4.0). Letter shapes follow the Indo-Pak style of the Al Qalam Quran Majeed font, which writes the open dammatan as the usual dammatan.</p></section><section><h3>Namaz ke waqt</h3><p class="tiny" style="font-size:.8125rem">Hisaab ' + esc(METHODS[CITY().method].name) + ' method se app ke andar kiya jata hai. Masjid ke timetable se kuch minute ka farq ho sakta hai.</p></section><section><h3>Note</h3><p class="tiny" style="font-size:.8125rem">Tadabbur ke sawal sochne ke liye hain, tafseer nahi. Maani ki gehri samajh ke liye kisi aalim se poochho.</p></section>');
+    openSheet('<div class="grab"></div><div class="row between"><h2>Data aur credits</h2><button class="btn sm ghost" data-act="sheet-close">Band</button></div><section><h3>Hasanaat</h3><p>' + esc(C.HASANAAT_NOTE) + '</p></section><section><h3>Quran text</h3><p class="tiny" style="font-size:.8125rem">Arabic: Uthmani text from the Noble Qur’an Encyclopedia (quranenc.com). English: Saheeh International. Urdu: Maulana Muhammad Junagarhi. Both translations via Tanzil.net. Packaged as JSON by quran-json (CC BY-SA 4.0). When online, translations and tafsir are fetched live from the quran.ai MCP server of the Quran Foundation (mcp.quran.ai); tafsir editions: Maarif-ul-Quran, Ibn Kathir, Tazkirul Quran. Letter shapes follow the Indo-Pak style of the Al Qalam Quran Majeed font, which writes the open dammatan as the usual dammatan.</p></section><section><h3>Namaz ke waqt</h3><p class="tiny" style="font-size:.8125rem">Hisaab ' + esc(METHODS[CITY().method].name) + ' method se app ke andar kiya jata hai. Masjid ke timetable se kuch minute ka farq ho sakta hai.</p></section><section><h3>Note</h3><p class="tiny" style="font-size:.8125rem">Tadabbur ke sawal sochne ke liye hain, tafseer nahi. Maani ki gehri samajh ke liye kisi aalim se poochho.</p></section>');
   }
 
   /* ---------- render ---------- */
@@ -628,6 +682,13 @@
     guard: function (el) { var on = S.toggleGuard(ST, today(), +el.dataset.i); persist(); render(true); if (on) burst($$('.guard-row .tick')[+el.dataset.i]); },
     'tog-tj': function () { ST.profile.tajweed = ST.profile.tajweed === false; persist(); render(true); },
     legend: function () { sheetLegend(); },
+    tafsir: function (el) { sheetTafsir(+el.dataset.idx); },
+    'tf-ed': function (el) { UI.tfEd = el.dataset.ed; $$('.tf-chips .chip').forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset.ed === UI.tfEd)); }); tfFill(UI.tf, UI.tfEd); },
+    'tf-retry': function () { tfFill(UI.tf, UI.tfEd); },
+    msearch: function () { sheetMSearch(); },
+    'ms-go': function () { msGo(); },
+    'ms-open': function (el) { closeSheet(); openReader(+el.dataset.idx); },
+    'mcp-test': function () { var o = $('#mcp-test-out'); if (o) o.textContent = 'Connecting…'; QMCP.test().then(mcpStatusPaint, mcpStatusPaint); },
     'tj-guide': function () { if (!ST.profile.tjSeen) { ST.profile.tjSeen = true; persist(); } },
     size: function (el) { ST.profile.size = Math.min(1.5, Math.max(.85, +(ST.profile.size + (+el.dataset.d) * .1).toFixed(2))); persist(); applyPrefs(); },
     sa: function (el) { var d = SEGS.saathi.indexOf(el.dataset.v) - SEGS.saathi.indexOf(UI.sa); if (d) slideTo('saathi', el.dataset.v, d); },
@@ -724,8 +785,8 @@
   function applyHash() { var h = location.hash.slice(1); if (VIEWS[h] && h !== UI.tab) { UI.tab = h; if (h !== 'read') UI.reader = null; render(false); window.scrollTo(0, 0); } }
   function boot() {
     document.addEventListener('click', onClick); document.addEventListener('change', onChange); document.addEventListener('input', onInput);
-    document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && sheetOpen() && ST.profile.onboarded) { closeSheet(); render(true); } });
-    window.addEventListener('hashchange', applyHash); window.addEventListener('popstate', onPop); swipeInit();
+    document.addEventListener('keydown', function (e) { if (e.key === 'Enter' && e.target && e.target.id === 'ms-q') { e.preventDefault(); msGo(); return; } if (e.key === 'Escape' && sheetOpen() && ST.profile.onboarded) { closeSheet(); render(true); } });
+    window.addEventListener('hashchange', applyHash); window.addEventListener('popstate', onPop); if (window.QMCP) QMCP.onChange(mcpStatusPaint); swipeInit();
     window.addEventListener('scroll', function () { var b = $('.bar'); if (b) b.classList.toggle('scrolled', window.scrollY > 8); }, { passive: true });
     $('#open-settings').addEventListener('click', sheetSettings);
     $('#brand').addEventListener('click', function () { UI.reader = null; go('home'); });

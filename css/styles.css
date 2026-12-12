@@ -517,3 +517,19 @@ button,a,.chip,.sr,.preset{-webkit-user-select:none;user-select:none;touch-actio
 /* tab bar: equal columns so the sliding highlight always lines up with its button */
 .tabs{grid-template-columns:repeat(5,minmax(0,1fr))}
 .tab{min-width:0;padding:7px 0;font-size:clamp(.5625rem,2.55vw,.6875rem);letter-spacing:.02em;white-space:nowrap}
+
+/* ===== quran.ai MCP ===== */
+.mcp-src{display:flex;align-items:center;gap:8px;font:600 .75rem/1.3 var(--f-body,Montserrat,sans-serif);color:var(--muted);margin:-2px 0 10px}
+.mcp-src .dot{width:8px;height:8px;border-radius:50%;background:var(--muted);flex:none}
+.mcp-src .dot.live{background:#2BB37F;box-shadow:0 0 0 4px rgba(43,179,127,.22)}
+.mcp-src .dot.saved{background:var(--gold)}.mcp-src .dot.wait{background:var(--muted);animation:pulse 1.2s infinite}
+@keyframes pulse{50%{opacity:.35}}
+.ms-entry{margin:0 0 12px;display:flex;align-items:center;justify-content:center;gap:10px}.ms-entry svg{width:18px;height:18px;flex:none}
+.ms-entry small{font:700 .6875rem var(--f-label,Bebas Neue,sans-serif);letter-spacing:.08em;text-transform:uppercase;opacity:.65}
+.tf-btn{margin-left:auto}
+.tf-chips{margin:10px 0 12px;flex-wrap:wrap}
+.tf-body{max-height:46vh;overflow:auto;-webkit-overflow-scrolling:touch;padding-right:4px}
+.tf-entry p{font-size:.9375rem;line-height:1.7;margin:0 0 10px}
+.tf-entry a{color:var(--accent);font-weight:700}
+.ms-item{display:block;width:100%;text-align:left;border:1px solid var(--line,rgba(0,0,0,.1));background:var(--surface);border-radius:16px;padding:12px 14px;margin:0 0 10px;color:inherit}
+.ms-item .en-t{display:block;margin-top:4px;font-size:.9375rem;line-height:1.55}

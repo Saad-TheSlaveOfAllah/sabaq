@@ -138,3 +138,11 @@ test('tajweed colouring never changes the Arabic text and covers every rule', ()
   'nopmqgfcauwidbhsl'.split('').forEach(c => assert.ok(T.sample(c, i => Q.at(i).ar), 'no sample for ' + c));
 });
 console.log('\n' + n + ' tests passed');
+
+test('quran.ai MCP client: Urdu normalisation matches the bundled text', () => {
+  const M = require('../js/qmcp.js');
+  const bundled = Q.at(Q.idx(1, 2)).ur;
+  const arabicForms = bundled.replace(/\u06CC/g, '\u064A').replace(/\u06A9/g, '\u0643').replace(/\u06C1/g, '\u0647');
+  assert.strictEqual(M.normUr(arabicForms), bundled);
+  assert.strictEqual(M.label(1)[0], 'wait');
+});

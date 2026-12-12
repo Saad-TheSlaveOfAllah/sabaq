@@ -5,6 +5,17 @@
 A Quran habit app built for the Ramadan Global Buildathon (Pakistan Hub, Islamabad), Productivity/Quran track.
 Theme: **"Compete with one another in righteousness"** (Al-Baqarah 2:148).
 
+## Quran Foundation MCP (quran.ai)
+
+Sabaq talks to the Quran Foundation's public MCP server, **https://mcp.quran.ai**, straight from the browser (MCP streamable HTTP, no key or backend needed):
+
+- `fetch_translation`: Urdu (Maulana Junagarhi) and English (Saheeh International) for the whole surah, swapped in live while reading, cached on the device.
+- `fetch_tafsir`: a **Tafsir** button under every ayah (Maarif-ul-Quran, Ibn Kathir, Tazkirul Quran).
+- `search_translation`: **Mazmoon se ayat dhoondo** (search verses by meaning, e.g. "patience").
+- `fetch_grounding_rules`: read once per session as the server asks.
+
+If the server cannot be reached, the app keeps working from its bundled offline text, and the reader shows which source is in use. Settings has a **Connection test**. `tests/mock_mcp.py` is a small stand-in server for offline testing (`?mcp=http://localhost:8765`).
+
 ## Features
 - **Hasanaat counter**: every Arabic letter of an ayah you read counts 10 hasanaat (motivational estimate; only Allah knows the reward).
 - **Urdu and English translation** under every ayah, switchable, adjustable text size.
