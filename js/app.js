@@ -188,7 +188,7 @@
     var h = '<section class="greet"><p class="script">Assalamu alaikum' + (pr.name ? ', ' + esc(pr.name) : '') + '</p><p class="soft">' + tl[0] + ' ' + tl[1] + '</p></section>';
 
     h += '<section class="hero" aria-label="Aaj ka sabaq">' + skyArt('h') +
-      '<div class="hero-row"><div class="ring' + (done ? ' done' : '') + '"><svg viewBox="0 0 132 132" aria-hidden="true"><circle class="trk" cx="66" cy="66" r="54"/><circle class="val" cx="66" cy="66" r="54" stroke-dasharray="' + circ.toFixed(1) + '" stroke-dashoffset="' + (circ * (1 - pct)).toFixed(1) + '"/></svg>' +
+      '<div class="hero-row"><div class="ring' + (done ? ' done' : '') + '"><svg viewBox="0 0 132 132" aria-hidden="true"><defs><linearGradient id="rg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FFB347"/><stop offset=".5" stop-color="#FF6A3D"/><stop offset="1" stop-color="#D6246E"/></linearGradient><linearGradient id="rgd" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#7BE0B5"/><stop offset="1" stop-color="#17745A"/></linearGradient></defs><circle class="trk" cx="66" cy="66" r="54"/><circle class="val" cx="66" cy="66" r="54" stroke-dasharray="' + circ.toFixed(1) + '" stroke-dashoffset="' + (circ * (1 - pct)).toFixed(1) + '"/></svg>' +
       '<div class="ring-c"><b class="num">' + d.n + '</b><span>/ ' + goal + ' AYAT</span></div></div>' +
       '<div><p class="eyebrow" style="color:inherit;opacity:.75">Aaj ka sabaq</p><h2>' + (done ? 'Mashallah!' : 'Aaj ki ayah') + '</h2><p class="sub">' +
       (done ? 'Aaj ka sabaq mukammal. Aur parho to hasanaat barhte jayenge.' : 'Sirf ' + (goal - d.n) + ' ayah baqi. Ek ayah bhi kaafi hai.') + '</p></div></div>' +
@@ -197,12 +197,12 @@
     var nudge = !done && nowMin() >= hhmm(pr.remindTime);
     if (nudge) h += '<div class="notice warn"><b>Aaj ki ayah abhi baqi hai.</b> ' + (stk.atRisk ? stk.current + ' din ka streak bachane ke liye sirf ek ayah parho.' : 'Sirf ek ayah se shuruaat karo.') + '</div>';
 
-    h += '<section class="hasa">' + starSvg('star') + '<div><span class="label">Kul hasanaat</span><b class="num">' + num(tot.hasanaat) + '</b><p>Aaj: +' + num(d.L * 10) + ' · ' + num(tot.letters) + ' huroof</p></div></section>' +
+    h += '<section class="hasa">' + starSvg('star') + '<div><span class="label">Kul hasanaat</span><b class="num" data-count="' + tot.hasanaat + '">' + num(tot.hasanaat) + '</b><p>Aaj: +' + num(d.L * 10) + ' · ' + num(tot.letters) + ' huroof</p></div></section>' +
       '<div style="display:flex;justify-content:flex-end;margin:-8px 4px 0"><button class="undo" data-act="hasa-info">Hasanaat ka hisaab kaise lagta hai?</button></div>';
 
     var gd = S.guardDay(ST, t);
     h += '<section class="card peach"><div class="bannerline"><div><b class="head" style="font-size:1.0625rem">Hasanaat ki hifazat</b><p class="tiny" style="margin-top:4px">Neki kamana aasan, sambhalna mushkil. Aaj ka muhasaba: ' + gd.k.filter(Boolean).length + '/' + C.GUARD.length + ' · istighfar ' + gd.i + '</p></div><button class="btn sm ink" data-act="goto" data-tab="hifazat" data-hf="guard">Dekho</button></div><div style="margin-top:10px"><button class="undo" data-act="goto" data-tab="hifazat" data-hf="kabair">Kabair gunahon ki list (4:31)</button></div></section>';
-    h += '<div class="stat3"><div class="stat"><b class="num">' + stk.current + '</b><span>Din streak</span></div><div class="stat"><b class="num">' + stk.best + '</b><span>Behtareen</span></div><div class="stat"><b class="num">' + S.week(ST, t).reduce(function (a, x) { return a + x.n; }, 0) + '</b><span>Is hafte ayat</span></div></div>';
+    h += '<div class="stat3"><div class="stat"><b class="num" data-count="' + stk.current + '">' + stk.current + '</b><span>Din streak</span></div><div class="stat"><b class="num" data-count="' + stk.best + '">' + stk.best + '</b><span>Behtareen</span></div><div class="stat"><b class="num">' + S.week(ST, t).reduce(function (a, x) { return a + x.n; }, 0) + '</b><span>Is hafte ayat</span></div></div>';
 
     h += '<section class="card"><div class="row between"><b class="head">Quran ka safar</b><span class="tiny num">' + num(tot.unique) + ' / ' + num(Q.total) + ' ayat</span></div><div class="journey"><i style="width:' + Math.max(tot.unique ? 1.5 : 0, tot.unique / Q.total * 100).toFixed(1) + '%"></i></div><p class="tiny" style="margin-top:8px">Alag alag ayat jo tum ne parhi hain. ' + (tot.unique ? '' : 'Pehli ayah se shuru karo.') + '</p></section>';
 
@@ -312,7 +312,7 @@
   function doRead(idx) {
     var t = today(), L = Q.letters(idx);
     if (S.readCountToday(ST, idx, t) > 0) return;
-    var before = S.day(ST, t).n, r = S.recordRead(ST, idx, L, t); persist();
+    var before = S.day(ST, t).n, r = S.recordRead(ST, idx, L, t); persist(); buzz(14);
     var el = $('#ay-' + idx);
     if (el) {
       el.outerHTML = ayahCard(idx); el = $('#ay-' + idx);
@@ -448,7 +448,7 @@
       C.GUARD.map(function (x, i) { return '<div class="guard-row"><div><b>' + x.ur + '</b><span>' + x.d + '</span></div><button class="tick" data-act="guard" data-i="' + i + '" aria-pressed="' + !!g.k[i] + '" aria-label="' + esc(x.ur) + '"><svg viewBox="0 0 24 24">' + ICON.check + '</svg></button></div>'; }).join('') + '</section>';
     h += '<section class="card" style="background:#1E1630;color:#F6F0E4;border-color:transparent"><span class="eyebrow" style="color:#F6BE4F">Hadees</span><p class="head" style="font-size:1.25rem;margin-top:4px;color:#F6F0E4">' + HF.muflis.ur + '</p><p style="margin-top:8px;font-size:.9rem">' + esc(HF.muflis.en) + '</p><p class="tiny" style="margin-top:8px;color:#CDBFE8">' + HF.muflis.src + '</p></section>';
     var TH = HF.thawban;
-    h += '<section class="card" style="background:#1E1630;color:#F6F0E4;border-color:transparent"><span class="eyebrow" style="color:#F6BE4F">Hadees</span><p class="head" style="font-size:1.25rem;margin-top:4px;color:#F6F0E4">' + TH.ur + '</p><p style="margin-top:8px;font-size:.9rem">' + esc(TH.en) + '</p><p style="margin-top:10px;font-size:.9rem;color:#F6BE4F"><b>' + TH.lesson + '</b></p><p class="tiny" style="margin-top:8px;color:#CDBFE8"><a href="' + TH.url + '" target="_blank" rel="noopener" style="color:#CDBFE8">' + TH.src + '</a></p></section>';
+    h += '<section class="card" style="background:#1E1630;color:#F6F0E4;border-color:transparent"><span class="eyebrow" style="color:#F6BE4F">Hadees</span><p class="head" style="font-size:1.25rem;margin-top:4px;color:#F6F0E4">' + TH.ur + '</p><p style="margin-top:8px;font-size:.9rem">' + esc(TH.en) + '</p><p style="margin-top:10px;font-size:.9rem;color:#F6BE4F"><b>' + TH.lesson + '</b></p><p class="tiny" style="margin-top:8px;color:#CDBFE8">' + TH.src + '</p></section>';
     h += '<section class="card"><b class="head">Hasanaat bachane ke usool</b>' + HF.rules.map(function (r) {
       var btns = r.ref ? '<div class="kb" style="padding:6px 0 0;border:0"><div class="refs">' + refBtn(r.ref) + (r.more ? refBtn(r.more) : '') + '</div></div>' : '';
       return '<div class="rule"><b>' + r.ur + '</b><p>' + esc(r.en) + '</p>' + (r.src ? '<p class="src">' + esc(r.src) + '</p>' : '') + btns + '</div>'; }).join('') + '</section>';
@@ -467,11 +467,14 @@
 
   /* ---------- sheets ---------- */
   function openSheet(html) {
-    closeSheet();
-    var l = $('#layer'); l.innerHTML = '<div class="scrim" data-act="scrim"><div class="sheet" role="dialog" aria-modal="true">' + html + '</div></div>';
+    var was = sheetOpen(), l = $('#layer'); l.innerHTML = '';
+    if (!was) { try { history.pushState(Object.assign(snap(), { k: nkey(snap()), sheet: 1 }), '', location.hash); } catch (e) {} } l.innerHTML = '<div class="scrim" data-act="scrim"><div class="sheet" role="dialog" aria-modal="true">' + html + '</div></div>';
     var f = $('input,textarea,button.btn', l); if (f && !('ontouchstart' in window)) f.focus();
   }
-  function closeSheet() { $('#layer').innerHTML = ''; }
+  function closeSheet() {
+    var was = sheetOpen(); $('#layer').innerHTML = '';
+    if (was && history.state && history.state.sheet) { pendingBack = true; try { history.back(); } catch (e) { pendingBack = false; } }
+  }
   var sheetOpen = function () { return !!$('#layer .sheet'); };
 
   function sheetSettings() {
@@ -508,28 +511,95 @@
   var VIEWS = { home: vHome, read: vRead, saathi: vSaathi, salah: vSalah, tadabbur: vTadabbur, hifazat: vHifazat };
   function chip() { var s = S.streak(ST, today()); $('#streak-chip').innerHTML = starSvg('') + s.current; $('#streak-chip').title = s.current + ' din ka streak'; }
   function renderTabs() {
-    $('#tabs').innerHTML = TABS.map(function (t) { return '<button class="tab" data-act="tab" data-tab="' + t[0] + '"' + (UI.tab === t[0] ? ' aria-current="page"' : '') + '>' + svg(t[2]) + '<span>' + t[1] + '</span></button>'; }).join('');
+    var el = $('#tabs'), idx = -1;
+    TABS.forEach(function (t, i) { if (UI.tab === t[0]) idx = i; });
+    if (!el.firstChild) el.innerHTML = TABS.map(function (t) { return '<button class="tab" data-act="tab" data-tab="' + t[0] + '">' + svg(t[2]) + '<span>' + t[1] + '</span></button>'; }).join('');
+    $$('.tab', el).forEach(function (b, i) { if (i === idx) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); });
+    el.dataset.i = idx; el.style.setProperty('--i', Math.max(0, idx));
   }
   function applyPrefs() {
     var p = ST.profile, r = document.documentElement;
     if (p.theme === 'auto') r.removeAttribute('data-theme'); else r.setAttribute('data-theme', p.theme);
     r.style.setProperty('--read', p.size);
-    r.setAttribute('data-arfont', p.arFont === 'qalam' ? 'qalam' : 'amiri');
+    r.setAttribute('data-arfont', p.arFont === 'qalam' ? 'qalam' : 'amiri'); Q.openTanween = p.arFont !== 'qalam';
   }
   function render(keepScroll) {
     var y = window.scrollY;
-    $('#view').innerHTML = Q.ready ? VIEWS[UI.tab]() : '<div class="card" style="text-align:center"><p class="head">Quran load ho raha hai…</p><p class="tiny">Pehli baar thora waqt lagta hai. Uske baad app offline bhi chalegi.</p></div>';
-    renderTabs(); chip();
+    $('#view').innerHTML = Q.ready ? VIEWS[UI.tab]() : '<div class="card skeleton" style="text-align:center;padding:40px 18px"><p class="head">Quran load ho raha hai…</p><p class="tiny">Pehli baar thora waqt lagta hai. Uske baad app offline bhi chalegi.</p></div>';
+    renderTabs(); chip(); nav();
     if (keepScroll) window.scrollTo(0, y);
     if (UI.tab === 'read' && UI.reader && UI.reader.focus != null && !keepScroll) {
       var f = $('#ay-' + UI.reader.focus); if (f) setTimeout(function () { f.scrollIntoView({ behavior: 'smooth', block: 'center' }); }, 60);
       UI.reader.focus = null;
     }
   }
+  /* ---------- back button support (history) ---------- */
+  function snap() { var r = UI.reader; return { tab: UI.tab, rd: r ? { n: r.n, from: r.from } : null, hf: UI.hf, sa: UI.sa }; }
+  function nkey(o) { return o.tab + '|' + (o.tab === 'read' && o.rd ? o.rd.n + ':' + o.rd.from : '') + '|' + (o.tab === 'hifazat' ? o.hf : '') + (o.tab === 'saathi' ? o.sa : ''); }
+  var pendingBack = false;
+  function nav() {
+    if (pendingBack) return;
+    try {
+      var o = snap(); o.k = nkey(o); var cur = history.state;
+      if (!cur || !cur.k) history.replaceState(o, '', '#' + o.tab);
+      else if (cur.k !== o.k) history.pushState(o, '', '#' + o.tab);
+    } catch (e) {}
+  }
+  function onPop(e) {
+    var st = e.state;
+    if (pendingBack) { pendingBack = false; nav(); return; }
+    if (sheetOpen()) { if (!ST.profile.onboarded) { try { history.pushState(Object.assign({}, st || snap(), { sheet: 1 }), '', location.hash); } catch (x) {} return; } $('#layer').innerHTML = ''; }
+    if (st && st.tab && VIEWS[st.tab]) {
+      UI.tab = st.tab; UI.reader = st.rd ? { n: st.rd.n, from: st.rd.from, focus: null } : null; if (st.hf) UI.hf = st.hf; if (st.sa) UI.sa = st.sa;
+      render(false); window.scrollTo(0, 0); enter();
+    } else applyHash();
+  }
+  var SEGS = { hifazat: ['guard', 'kabair'], saathi: ['partner', 'ch'] };
+  function slideTo(tab, v, dir) {
+    if (tab === 'hifazat') UI.hf = v; else UI.sa = v;
+    render(false); window.scrollTo(0, 0);
+    var el = $('#view'); el.classList.remove('slL', 'slR'); void el.offsetWidth; el.classList.add(dir > 0 ? 'slL' : 'slR');
+    clearTimeout(slideTo.t); slideTo.t = setTimeout(function () { el.classList.remove('slL', 'slR'); }, 500);
+  }
+  function swipeInit() {
+    var x0, y0, t0, ok = false;
+    function blocked(el) {
+      for (; el && el !== document.body; el = el.parentElement) {
+        if (/^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName)) return true;
+        if (el.scrollWidth > el.clientWidth + 4) { var ox = getComputedStyle(el).overflowX; if (ox === 'auto' || ox === 'scroll') return true; }
+      }
+      return false;
+    }
+    document.addEventListener('touchstart', function (e) {
+      ok = e.touches.length === 1 && !sheetOpen() && !!SEGS[UI.tab] && !blocked(e.target);
+      if (ok) { x0 = e.touches[0].clientX; y0 = e.touches[0].clientY; t0 = Date.now(); }
+    }, { passive: true });
+    document.addEventListener('touchend', function (e) {
+      if (!ok) return; ok = false;
+      var t = e.changedTouches[0], dx = t.clientX - x0, dy = t.clientY - y0;
+      if (Math.abs(dx) < 56 || Math.abs(dx) < Math.abs(dy) * 1.5 || Date.now() - t0 > 700) return;
+      var list = SEGS[UI.tab], cur = UI.tab === 'hifazat' ? UI.hf : UI.sa, i = list.indexOf(cur), j = dx < 0 ? i + 1 : i - 1;
+      if (j < 0 || j >= list.length) return;
+      slideTo(UI.tab, list[j], dx < 0 ? 1 : -1);
+    }, { passive: true });
+  }
+  function enter() {
+    var v = $('#view'); v.classList.remove('enter'); void v.offsetWidth; v.classList.add('enter');
+    clearTimeout(enter.t); enter.t = setTimeout(function () { v.classList.remove('enter'); }, 1200);
+    countUps();
+  }
+  function countUps() {
+    if (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    $$('[data-count]').forEach(function (el) {
+      var to = +el.dataset.count; if (!to) return; var t0 = performance.now(), dur = Math.min(1100, 400 + to * 0.02);
+      (function f(n) { var p = Math.min(1, (n - t0) / dur), e = 1 - Math.pow(1 - p, 3); el.textContent = num(Math.round(to * e)); if (p < 1) requestAnimationFrame(f); })(t0);
+    });
+  }
+  function buzz(ms) { try { if (navigator.vibrate) navigator.vibrate(ms); } catch (e) {} }
   function go(tab, keep) {
     var changed = UI.tab !== tab; UI.tab = tab;
-    if (location.hash.slice(1) !== tab) { try { history.replaceState(null, '', '#' + tab); } catch (e) { location.hash = tab; } }
     render(false); if (changed || !keep) window.scrollTo(0, 0);
+    if (changed) enter();
     if (UI.reader && UI.reader.focus != null) { var f = $('#ay-' + UI.reader.focus); if (f) setTimeout(function () { f.scrollIntoView({ behavior: 'smooth', block: 'center' }); UI.reader.focus = null; }, 60); }
   }
 
@@ -553,16 +623,16 @@
     'surah-next': function () { UI.reader = { n: UI.reader.n + 1, from: 1, focus: null }; render(false); window.scrollTo(0, 0); },
     'tog-ur': function () { ST.profile.showUr = !ST.profile.showUr; persist(); render(true); },
     'tog-en': function () { ST.profile.showEn = !ST.profile.showEn; persist(); render(true); },
-    hf: function (el) { UI.hf = el.dataset.v; render(false); window.scrollTo(0, 0); },
+    hf: function (el) { var d = SEGS.hifazat.indexOf(el.dataset.v) - SEGS.hifazat.indexOf(UI.hf); if (d) slideTo('hifazat', el.dataset.v, d); },
     ist: function (el) { var d = +el.dataset.d, n = S.addIstighfar(ST, today(), d); persist(); render(true); if (d > 0 && n === C.ISTIGHFAR.target) { burst($('.counter .plus')); toast('Mashallah, ' + n + ' istighfar mukammal.'); } },
     guard: function (el) { var on = S.toggleGuard(ST, today(), +el.dataset.i); persist(); render(true); if (on) burst($$('.guard-row .tick')[+el.dataset.i]); },
     'tog-tj': function () { ST.profile.tajweed = ST.profile.tajweed === false; persist(); render(true); },
     legend: function () { sheetLegend(); },
     'tj-guide': function () { if (!ST.profile.tjSeen) { ST.profile.tjSeen = true; persist(); } },
     size: function (el) { ST.profile.size = Math.min(1.5, Math.max(.85, +(ST.profile.size + (+el.dataset.d) * .1).toFixed(2))); persist(); applyPrefs(); },
-    sa: function (el) { UI.sa = el.dataset.v; render(false); },
+    sa: function (el) { var d = SEGS.saathi.indexOf(el.dataset.v) - SEGS.saathi.indexOf(UI.sa); if (d) slideTo('saathi', el.dataset.v, d); },
     'hasa-info': function () { sheetAbout(); },
-    salah: function (el) { var t = today(), on = S.toggleSalah(ST, t, +el.dataset.i); persist(); render(true); if (on) { burst($$('.tick')[+el.dataset.i]); if (S.salahDay(ST, t).every(Boolean)) toast('Mashallah, aaj ki panj waqt namaz mukammal.'); } },
+    salah: function (el) { var t = today(), on = S.toggleSalah(ST, t, +el.dataset.i); persist(); render(true); if (on) { buzz(12); burst($$('.tick')[+el.dataset.i]); if (S.salahDay(ST, t).every(Boolean)) toast('Mashallah, aaj ki panj waqt namaz mukammal.'); } },
     mood: function (el) { UI.mood = el.dataset.m || null; UI.tc = null; render(true); },
     'tb-next': function () { pickCard(); render(true); },
     'tb-save': function () {
@@ -608,7 +678,7 @@
     'demo-off': function () { ST.profile.demoDay = 0; persist(); render(true); },
     'demo-step': function (el) { ST.profile.demoDay = Math.max(0, Math.min(30, ST.profile.demoDay + (+el.dataset.d))); persist(); $('#demo-v').textContent = ST.profile.demoDay || 'Off'; render(true); },
     goal: function (el) { ST.profile.goal = +el.dataset.g; persist(); $$('[data-act="goal"]').forEach(function (b) { b.setAttribute('aria-pressed', String(+b.dataset.g === ST.profile.goal)); }); if (!sheetOpen()) render(true); else render(true); },
-    arfont: function (el) { ST.profile.arFont = el.dataset.v; persist(); applyPrefs(); $$('[data-act="arfont"]').forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset.v === ST.profile.arFont)); }); },
+    arfont: function (el) { ST.profile.arFont = el.dataset.v; persist(); applyPrefs(); $$('[data-act="arfont"]').forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset.v === ST.profile.arFont)); }); render(true); },
     theme: function (el) { ST.profile.theme = el.dataset.v; persist(); applyPrefs(); $$('[data-act="theme"]').forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset.v === ST.profile.theme)); }); },
     perm: function () { askPermission(function () { persist(); sheetSettings(); }); },
     ics: function () { downloadIcs(); },
@@ -655,7 +725,8 @@
   function boot() {
     document.addEventListener('click', onClick); document.addEventListener('change', onChange); document.addEventListener('input', onInput);
     document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && sheetOpen() && ST.profile.onboarded) { closeSheet(); render(true); } });
-    window.addEventListener('hashchange', applyHash);
+    window.addEventListener('hashchange', applyHash); window.addEventListener('popstate', onPop); swipeInit();
+    window.addEventListener('scroll', function () { var b = $('.bar'); if (b) b.classList.toggle('scrolled', window.scrollY > 8); }, { passive: true });
     $('#open-settings').addEventListener('click', sheetSettings);
     $('#brand').addEventListener('click', function () { UI.reader = null; go('home'); });
     $('#logo-star').setAttribute('d', STAR11);
@@ -663,7 +734,7 @@
     var h = location.hash.slice(1); if (VIEWS[h]) UI.tab = h;
     render(false);
     Tajweed.load('data/tajweed.json').then(function () { if (Q.ready) render(true); }, function () {});
-    Q.load('data/quran.json').then(function () { render(false); if (!ST.profile.onboarded) sheetOnboard(); }, function (err) {
+    Q.load('data/quran.json').then(function () { render(false); enter(); if (!ST.profile.onboarded) sheetOnboard(); }, function (err) {
       $('#view').innerHTML = '<div class="card"><p class="head">Quran load nahi ho saka</p><p class="tiny" style="margin:6px 0 12px">' + esc(err.message) + '. Internet check karke dobara koshish karo.</p><button class="btn" onclick="location.reload()">Dobara koshish</button></div>';
     });
     setInterval(function () { if (Q.ready) reminderTick(); }, 20000);

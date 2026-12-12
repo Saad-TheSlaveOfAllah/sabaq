@@ -17,10 +17,16 @@
   var ARABIC_DIGITS = '٠١٢٣٤٥٦٧٨٩';
   function toArabicDigits(n) { return String(n).replace(/\d/g, function (d) { return ARABIC_DIGITS[d]; }); }
 
-  /* The data marks an open dammatan with U+065E. The Al Qalam font (Indo-Pak style) writes it as the usual dammatan U+064C. */
-  function display(ar) { return ar.replace(/ٞ/g, 'ٌ'); }
+  /* The data writes the "open" (side-by-side) tanween as U+0657 (fathatan), U+065E (dammatan) and U+0656 (kasratan), which
+     most fonts draw as one odd mark (a single upright kasra, for example). Amiri Quran has the proper open-tanween glyphs
+     U+08F0-08F2. Fonts without them (Al Qalam) get the ordinary tanween U+064B-064D. Every swap is one character for one, so
+     tajweed offsets stay valid. */
+  function display(ar) {
+    var o = Q.openTanween !== false;
+    return ar.replace(/[\u0656\u0657\u065E]/g, function (c) { return c === '\u0657' ? (o ? '\u08F0' : '\u064B') : c === '\u065E' ? (o ? '\u08F1' : '\u064C') : (o ? '\u08F2' : '\u064D'); });
+  }
 
-  var Q = { surahs: [], offset: [], total: 0, juzStart: [], ready: false, _letters: null };
+  var Q = { openTanween: true, surahs: [], offset: [], total: 0, juzStart: [], ready: false, _letters: null };
 
   Q.init = function (data) {
     Q.surahs = data; Q.offset = []; var o = 0;

@@ -25,7 +25,7 @@
       bookmarks: [],
       salah: {},      /* date -> [0|1 x5] */
       fasts: {},      /* date -> 1 */
-      guard: {},      /* date -> { k: [0|1 x6], i: istighfar count } */
+      guard: {},      /* date -> { k: [0|1 x7], i: istighfar count } */
       journal: [],    /* { id, ts, ref, q, text } */
       partner: null,  /* { id, name, ts, streak, ..., sample? } */
       challenges: []  /* { key, title, en, metric, target, days, range, start, duo } */
@@ -160,9 +160,9 @@
   function removeJournal(st, id) { st.journal = st.journal.filter(function (e) { return e.id !== id; }); }
 
   /* ---------- hifazat ---------- */
-  function guardDay(st, date) { var g = st.guard[date]; return g || { k: [0, 0, 0, 0, 0, 0], i: 0 }; }
-  function toggleGuard(st, date, i) { var g = st.guard[date] = Object.assign({ k: [0, 0, 0, 0, 0, 0], i: 0 }, st.guard[date]); g.k[i] = g.k[i] ? 0 : 1; return !!g.k[i]; }
-  function addIstighfar(st, date, n) { var g = st.guard[date] = Object.assign({ k: [0, 0, 0, 0, 0, 0], i: 0 }, st.guard[date]); g.i = Math.max(0, Math.min(9999, g.i + n)); return g.i; }
+  function guardDay(st, date) { var g = st.guard[date]; return g || { k: [0, 0, 0, 0, 0, 0, 0], i: 0 }; }
+  function toggleGuard(st, date, i) { var g = st.guard[date] = Object.assign({ k: [0, 0, 0, 0, 0, 0, 0], i: 0 }, st.guard[date]); g.k[i] = g.k[i] ? 0 : 1; return !!g.k[i]; }
+  function addIstighfar(st, date, n) { var g = st.guard[date] = Object.assign({ k: [0, 0, 0, 0, 0, 0, 0], i: 0 }, st.guard[date]); g.i = Math.max(0, Math.min(9999, g.i + n)); return g.i; }
   function guardStreak(st, date) { var n = 0, d = date, g = st.guard; if (!(g[d] && g[d].k.some(Boolean))) d = shift(d, -1); while (g[d] && g[d].k.some(Boolean)) { n++; d = shift(d, -1); } return n; }
 
   var API = { guardDay: guardDay, toggleGuard: toggleGuard, addIstighfar: addIstighfar, guardStreak: guardStreak, KEY: KEY, blank: blank, load: load, save: save, rid: rid, shift: shift, between: between, day: day,

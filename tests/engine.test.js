@@ -15,6 +15,13 @@ test('juz boundaries give the standard ayah counts', () => {
   known.forEach((k, i) => { const r = Q.juzRange(i + 1); assert.strictEqual(r[1] - r[0], k, 'juz ' + (i + 1)); });
 });
 test('juzOf and ranges agree', () => { assert.strictEqual(Q.juzOf(Q.idx(78, 1)), 30); assert.strictEqual(Q.juzOf(Q.idx(2, 141)), 1); assert.strictEqual(Q.juzOf(Q.idx(2, 142)), 2); assert.deepStrictEqual(Q.range('j30'), [Q.idx(78, 1), 6236]); assert.deepStrictEqual(Q.range('all'), [0, 6236]); });
+test('display turns open tanween into the proper glyphs (or plain tanween for Al Qalam)', () => {
+  const all = Q.surahs.map((x, i) => Q.at(Q.idx(i + 1, 1)) && x).length; assert.ok(all === 114);
+  const raw = '\u0647\u064F\u062F\u0657\u0649 \u0638\u064F\u0644\u064F\u0645\u0640\u0670\u062A\u0656 \u063A\u0650\u0634\u0640\u0670\u0648\u0629\u065E';
+  Q.openTanween = true; const o = Q.display(raw); assert.ok(o.includes('\u08F0') && o.includes('\u08F1') && o.includes('\u08F2') && o.length === raw.length);
+  Q.openTanween = false; const p = Q.display(raw); assert.ok(p.includes('\u064B') && p.includes('\u064C') && p.includes('\u064D') && p.length === raw.length);
+  Q.openTanween = true;
+});
 test('display maps the open dammatan the font lacks', () => { assert.ok(!Q.display(Q.at(Q.idx(2, 7)).ar).includes('ٞ')); });
 test('the motto words are found inside 2:148', () => { const m = C.MOTTO.pick(Q.at(Q.idx(...C.MOTTO.ref)).ar); assert.ok(m.split(' ').length === 2 && Q.countLetters(m) >= 12, 'motto: ' + m); });
 
